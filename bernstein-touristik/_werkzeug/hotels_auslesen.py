@@ -24,6 +24,7 @@ ORTE = {
     'ostseebad-rewal': ('Ostseebad Rewahl', 'Rewahl'),
     'ostseebad-fischerkaten-pogorzelica': ('Ostseebad Fischerkaten', 'Fischerkaten'),
     'treptower-deep': ('Ostseebad Treptower Deep', 'Treptower Deep'),
+    'ostseebad-kolberger-deep': ('Ostseebad Kolberger Deep', 'Kolberger Deep'),
     'ostseebad-gribow': ('Ostseebad Gribow', 'Gribow'),
     'ostseebad-kolberg': ('Ostseebad Kolberg', 'Kolberg'),
     'ostseebad-henkenhagen-ustronie-morskie': ('Ostseebad Henkenhagen / Ziegenberg', 'Henkenhagen'),

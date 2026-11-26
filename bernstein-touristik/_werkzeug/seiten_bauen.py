@@ -17,7 +17,7 @@ import sys
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 from hotels_auslesen import ORTE  # noqa: E402
-from hotels_bauen import (HANDGEBAUT, SLUG_NEU, WURZEL, anpassen, esc, karte,  # noqa: E402
+from hotels_bauen import (HANDGEBAUT, SLUG_NEU, WURZEL, anpassen, esc, karte, katalog_einbauen,  # noqa: E402
                           preis_zahl, vorlage_teile)
 
 ALT = 'https://www.bernstein-touristik.de'
@@ -586,6 +586,31 @@ def links_umstellen():
     return geaendert
 
 
+def startseite_hotelliste(hotels):
+    """Aufklappbare Liste 'Alle Hotels nach Ostseebad' auf der Startseite aus den Daten erzeugen."""
+    pfad = os.path.join(WURZEL, 'index.html')
+    s = open(pfad, encoding='utf-8').read()
+    a = s.find('<div class="accordion">')
+    b = s.find('</section>', a)
+    if a < 0 or b < 0:
+        return
+    teile = []
+    erste = True
+    for slug, (name, kurz) in ORTE.items():
+        hs = sorted([h for h in hotels if h['ort'] == slug], key=lambda x: x['name'].lower())
+        if not hs:
+            continue
+        li = ''.join(f'<li><a href="hotels/{h["slug"]}/">{esc(h["name"])}</a></li>' for h in hs)
+        teile.append(f'''<details{" open" if erste else ""}>
+          <summary>{esc(name)} <span>{len(hs)} {"Hotel" if len(hs) == 1 else "Hotels"}</span></summary>
+          <ul class="hotel-list">{li}</ul>
+        </details>''')
+        erste = False
+    neu = '<div class="accordion">\n        ' + '\n        '.join(teile) + '\n      </div>\n    </div>\n  '
+    s = s[:a] + neu + s[b:]
+    open(pfad, 'w', encoding='utf-8').write(s)
+
+
 GROESSEN = {}
 
 
@@ -594,8 +619,9 @@ def main():
     GROESSEN = json.load(open(os.path.join(HIER, 'bildgroessen.json')))
     hotels = json.load(open(os.path.join(HIER, 'hotels.json'), encoding='utf-8'))
     auslassen = set(json.load(open(os.path.join(HIER, 'auslassen.json')))) - set(HANDGEBAUT)
-    hotels = anpassen([h for h in hotels if h['slug'] not in auslassen])
+    hotels = anpassen(katalog_einbauen([h for h in hotels if h['slug'] not in auslassen]))
     n = orte_seiten(hotels)
+    startseite_hotelliste(hotels)
     kontakt_seite()
     vip_seite()
     katalog_seite()

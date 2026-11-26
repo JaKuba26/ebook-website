@@ -65,11 +65,76 @@ def anpassen(hotels):
     return hotels
 
 
+# ---------------------------------------------------------------- Katalog 2027
+# Texte aus dem Katalog werden unverändert übernommen. Preise, Leistungen und
+# Buchungsoptionen 2027 erscheinen erst nach Freigabe durch den Kunden:
+FREIGABE_PREISE_2027 = False
+
+KATALOG_ORT = {'KOLBERGER DEEP': 'ostseebad-kolberger-deep'}
+KATALOG_FELDER = [('Lage', 'lage', 'Lage'), ('Zimmer', 'zimmer', 'Zimmer'), ('Ausstattung', 'ausstattung', 'Ausstattung'),
+                  ('Verpflegung', 'verpflegung', 'Verpflegung'), ('Wellness und Kur', 'wellness', 'Wellness & Kur')]
+
+
+def katalog_einbauen(hotels):
+    pfad_k = os.path.join(HIER, 'katalog2027.json')          # vollständig (nur lokal, nicht im Repo)
+    if not os.path.exists(pfad_k):
+        pfad_k = os.path.join(HIER, 'katalog2027_texte.json')  # nur Texte (im Repo)
+    pfad_z = os.path.join(HIER, 'katalog_zuordnung.json')
+    if not (os.path.exists(pfad_k) and os.path.exists(pfad_z)):
+        return hotels
+    if FREIGABE_PREISE_2027 and not pfad_k.endswith('katalog2027.json'):
+        raise SystemExit('Für die Freigabe der Preise wird katalog2027.json benötigt (katalog_auslesen.py ausführen).')
+    katalog = {f"{k['titel']}|{k['ort']}": k for k in json.load(open(pfad_k, encoding='utf-8'))['hotels']}
+    zuordnung = json.load(open(pfad_z, encoding='utf-8'))
+    nach_slug = {v: katalog[k] for k, v in zuordnung.items() if v}
+    for h in hotels:
+        k = nach_slug.get(h['slug'])
+        if not k:
+            continue
+        h['katalog'] = k
+        h['name'] = k['name']
+        if k['sterne']:
+            h['sterne'] = int(k['sterne'][0])
+        if k['ort'] in KATALOG_ORT:
+            h['ort'] = KATALOG_ORT[k['ort']]
+            from hotels_auslesen import ORTE
+            h['ort_name'], h['ort_kurz'] = ORTE[h['ort']]
+        neu = []
+        for feld, key, titel in KATALOG_FELDER:
+            t = k['texte'].get(feld)
+            if t:
+                neu.append({'key': key, 'titel': titel, 'bloecke': [{'typ': 'absatz', 'html': esc(t), 'roh': True}]})
+        if FREIGABE_PREISE_2027:
+            inkl = [x for x in k['leistungen'] if not x['text'].lower().startswith('zubuchung')]
+            neu.append({'key': 'inklusiv', 'titel': 'Inklusivleistungen',
+                        'bloecke': [{'typ': 'liste', 'punkte': [esc(x['text']) for x in inkl]}]})
+            h['pakete'] = []
+            for x in k['leistungen']:
+                if x['text'].lower().startswith('zubuchung'):
+                    pr = re.search(r'(\d+(?:,\d\d)?)\s*€', x['text'])
+                    h['pakete'].append({'titel': 'Kurpaket', 'preis': pr.group(1) if pr else '',
+                                        'punkte': [esc(u) for u in x['unter']], 'text': esc(x['text'])})
+            h['hinweise'] = [esc(k['preis_fussnote'])] if k['preis_fussnote'] else []
+            kp = k['preise'] or {'kopf': [], 'zeilen': []}
+            labels = kp['kopf'][1:]
+            naechte = [int(re.search(r'(\d+)\D*Nächte', x).group(1)) if re.search(r'(\d+)\D*Nächte', x) else 0 for x in labels]
+            jahr = re.findall(r'20\d\d', k.get('preise_titel', ''))
+            h['preise'] = {'titel': k.get('preise_titel', ''), 'jahr': jahr[0] if jahr else '', 'naechte': naechte,
+                           'labels': labels, 'zeilen': [{'monat': r[0], 'preise': r[1:]} for r in kp['zeilen']],
+                           'fussnote': k['preis_fussnote']} if kp['zeilen'] else None
+            h['hinweise'] = []
+            h['extras'] = [list(map(str.strip, o.rsplit(':', 1))) if ':' in o else [o, ''] for o in k['optionen']]
+        else:
+            neu += [a for a in h['abschnitte'] if a['key'] == 'inklusiv']
+        h['abschnitte'] = neu
+    return hotels
+
+
 def lade():
     hotels = json.load(open(os.path.join(HIER, 'hotels.json'), encoding='utf-8'))
     auslassen = set(json.load(open(os.path.join(HIER, 'auslassen.json'))))
     hotels = [h for h in hotels if h['slug'] not in auslassen or h['slug'] in HANDGEBAUT]
-    hotels = anpassen(hotels)
+    hotels = anpassen(katalog_einbauen(hotels))
     groessen = json.load(open(os.path.join(HIER, 'bildgroessen.json')))
     return hotels, auslassen, groessen
 
@@ -162,6 +227,8 @@ def bloecke_html(bloecke, key):
             out.append(f'<h3>{esc(b["text"].rstrip(":"))}</h3>')
         elif b['typ'] == 'liste':
             out.append('<ul class="checks">' + ''.join(f'<li>{p}</li>' for p in b['punkte']) + '</ul>')
+        elif b['typ'] == 'absatz' and b.get('roh'):
+            out.append(f'<p>{b["html"]}</p>')  # Katalogtext unverändert
         elif b['typ'] == 'absatz':
             liste = als_liste(b['html']) if key in ('ausstattung', 'wellness', 'zimmer', 'lage') else None
             if liste and key in ('ausstattung', 'wellness'):
@@ -260,7 +327,11 @@ def preise_html(h):
         </div>
       </section>'''
     titel = f'Termine &amp; Preise {esc(p["jahr"])}'.strip()
-    kopf = ''.join(f'<th scope="col"><span class="lang">{n} Nächte</span><span class="kurz">{n} N.</span></th>' for n in p['naechte'])
+    if p.get('labels'):
+        kopf = ''.join(f'<th scope="col"><span class="lang">{esc(l)}</span><span class="kurz">{n} N.{"*" if "Haustür" in l else ""}</span></th>'
+                       for l, n in zip(p['labels'], p['naechte']))
+    else:
+        kopf = ''.join(f'<th scope="col"><span class="lang">{n} Nächte</span><span class="kurz">{n} N.</span></th>' for n in p['naechte'])
     # günstigsten Monat markieren (nach der 7-Nächte-Spalte, sonst erste Spalte)
     spalte = p['naechte'].index(7) if 7 in p['naechte'] else 0
     werte = [preis_zahl(z['preise'][spalte]) if spalte < len(z['preise']) else None for z in p['zeilen']]
@@ -285,12 +356,20 @@ def preise_html(h):
         <dl class="extras">
           {"".join(eintraege)}
         </dl>'''
+    unterzeile = 'Pro Person im Doppelzimmer.'
+    legende = ''
+    if p.get('titel'):
+        mm = re.search(r'\((.+)\)', p['titel'])
+        if mm:
+            unterzeile = esc(mm.group(1)[0].upper() + mm.group(1)[1:]) + '.'
+    if p.get('labels') and any('Haustür' in l for l in p['labels']):
+        legende = ' * = Anreise mit Haustürservice.'
     alt_hinweis = ''
     if p['jahr'] and re.match(r'20(1\d|2[0-5])$', p['jahr']):
         alt_hinweis = f'<p class="note"><strong>Hinweis:</strong> Diese Preise gelten für {esc(p["jahr"])}. Aktuelle Preise erfahren Sie gerne telefonisch oder per Anfrage.</p>'
     return f'''<section class="block" id="preise">
         <h2>{titel}</h2>
-        <p>Pro Person im Doppelzimmer.<span class="kurz"> N. = Nächte.</span></p>
+        <p>{unterzeile}<span class="kurz"> N. = Nächte.{legende}</span></p>
         {alt_hinweis}
         <div class="table-wrap">
           <table class="prices">
@@ -299,7 +378,7 @@ def preise_html(h):
               {"".join(zeilen)}
             </tbody>
           </table>
-        </div>{extras}
+        </div>{f'<p class="note">{esc(p["fussnote"])}</p>' if p.get('fussnote') else ''}{extras}
       </section>'''
 
 
