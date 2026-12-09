@@ -442,6 +442,56 @@ def suche_seite(hotels):
                                         1, inhalt, robots='noindex'))
 
 
+def hol_bring_seite():
+    """Erklärseite zur Haustürabholung (Inhalte aus dem Katalog, Kapitel Hol- und Bringdienst)."""
+    r = '../'
+    inhalt = page_hero('Hol- und Bringdienst', 'Wir holen Sie direkt an Ihrer Haustür ab und bringen Sie ohne Umsteigen zu Ihrem Hotel an der polnischen Ostsee – und am Ende der Reise wieder nach Hause.',
+                       [('Startseite', r), ('Hol- und Bringdienst', '')], eyebrow='Haustürabholung') + f'''
+  <section class="section section--tight">
+    <div class="wrap kontakt-grid">
+      <div>
+        <h2>So funktioniert es</h2>
+        <ul class="checks">
+          <li><strong>Abholung sonntags</strong> an jeder Adresse in Deutschland</li>
+          <li><strong>Rückfahrt samstags</strong> bis vor Ihre Haustür</li>
+          <li>Moderne, klimatisierte Kleinbusse, kleine Gruppen von höchstens 8 Personen</li>
+          <li>Ohne Umsteigen direkt an Ihren Urlaubsort, Pausen sind eingeplant</li>
+          <li>Gepäckservice inklusive – wir verladen Ihr Reisegepäck</li>
+          <li>Aufenthaltsdauer 6, 13, 20 oder 27 Nächte</li>
+        </ul>
+        <h3>Fahrdienst</h3>
+        <p>Der Fahrdienst ist bundesweit und ganzjährig tagsüber im Einsatz. Entlang der Fahrtroute können weitere Reisende zusteigen. Die tatsächliche Fahrzeit kann je nach Verkehrsaufkommen und notwendigen Pausen abweichen.</p>
+        <h3>Gepäck und Kosten</h3>
+        <ul class="checks">
+          <li>Reisegepäck bis 20 kg pro Person inklusive</li>
+          <li>Rollator: 15 € pro Person (Hin- und Rückfahrt)</li>
+          <li>Zusatzkoffer: 25 € pro Person (Hin- und Rückfahrt)</li>
+          <li>Hundemitnahme bis 12 kg möglich</li>
+          <li>Rollstuhl und E-Scooter: Preis auf Anfrage</li>
+        </ul>
+        <p>Sondergepäck bitte spätestens 4 Wochen vor Reisebeginn anmelden. Ab 5 Personen erhält jeder Reisende 5 % Gruppenermäßigung auf den Reisepreis.</p>
+      </div>
+      <div>
+        <h2>Ihr Fahrpreis</h2>
+        <div class="plz-check">
+          <label class="plz-check__label" for="plz-eingabe">Geben Sie Ihre Postleitzahl ein:</label>
+          <input class="plz-check__input" id="plz-eingabe" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="postal-code" placeholder="z. B. 13187">
+          <div class="plz-check__ergebnis" aria-live="polite"></div>
+          <p class="note">Preis pro Person für Hin- und Rückfahrt, von Ihrer Haustür bis zum Hotel. Gültig für alle Orte von Swinemünde bis Kolberg; für weiter östlich gelegene Badeorte kommt ein Zuschlag hinzu.</p>
+          <details class="plz-check__alle" open>
+            <summary>Alle Preise nach Postleitzahl und Badeort-Zuschläge</summary>
+            <div class="plz-tabelle"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+  {kontakt_band(r)}'''
+    schreiben('hol-und-bringdienst/index.html', seite('Hol- und Bringdienst – Abholung an der Haustür | Bernstein Touristik',
+                                                     'Haustürabholung deutschlandweit: sonntags hin, samstags zurück, ohne Umsteigen bis ins Hotel an der polnischen Ostsee. Fahrpreis nach Postleitzahl.',
+                                                     1, inhalt))
+
+
 # ---------------------------------------------------------------- Rechtstexte
 
 def sauber(fragment):
@@ -611,6 +661,101 @@ def startseite_hotelliste(hotels):
     open(pfad, 'w', encoding='utf-8').write(s)
 
 
+# ---------------------------------------------------------------- CI v1.3 Nachbearbeitung
+
+BUTTON_TEXTE = [
+    ('>Zum Angebot</a>', '>Angebot ansehen</a>'),
+    ('>Ansehen</a>', '>Hotel ansehen</a>'),
+    ('href="#anfrage">Anfragen</a>', 'href="#anfrage">Reise anfragen</a>'),
+    ('>Unverbindlich anfragen</a>', '>Reise anfragen</a>'),
+    ('type="submit">Anfrage absenden</button>', 'type="submit">Reise anfragen</button>'),
+    ('type="submit">Nachricht senden</button>', 'type="submit">Nachricht senden</button>'),
+    ('type="submit">Suchen</button>', 'type="submit">Hotels suchen</button>'),
+    ('>Kontakt &amp; Anfahrt</a>', '>Kontakt ansehen</a>'),
+]
+
+OG_BILD = 'img/linkvorschau-1200x630.jpg'
+SEITEN_URL = 'https://www.bernstein-touristik.de/'
+
+
+def ci_nachbearbeiten():
+    from ci_bausteine import ALT_ICONS, HEAD_ZUSATZ, emojis_ersetzen, icon, kopfzeile
+    n = 0
+    for wurzel, ordner, dateien in os.walk(WURZEL):
+        if '_werkzeug' in wurzel:
+            continue
+        for d in dateien:
+            if not d.endswith('.html'):
+                continue
+            pfad = os.path.join(wurzel, d)
+            tiefe = os.path.relpath(wurzel, WURZEL).count(os.sep) + (0 if wurzel == WURZEL else 1)
+            r = rel(tiefe) or ''
+            s = open(pfad, encoding='utf-8').read()
+            alt = s
+            # 1) Kopfzeile ersetzen (idempotent: von der Infoleiste bis </header>)
+            a = s.find('<div class="topbar">')
+            k = s.rfind('<!--', 0, a)
+            if a >= 0 and k >= 0 and a - k < 120 and ('Infoleiste' in s[k:a] or 'Info-Leiste' in s[k:a]):
+                a = k
+            b = s.find('</header>')
+            if a >= 0 and b > a:
+                kopf = s[a:b]
+                m = re.search(r'aria-current="page">([^<]+)</a>', kopf)
+                aktiv = m.group(1) if m else None
+                s = s[:a] + kopfzeile(r, aktiv).rstrip() + s[b + len('</header>'):]
+            # 2) gefüllte Icons -> Linien-Icons
+            def ersetze_svg(mm):
+                for anfang, name in ALT_ICONS.items():
+                    if anfang in mm.group(0):
+                        return icon(name)
+                return mm.group(0)
+            s = re.sub(r'<svg(?![^>]*ci-icon)[^>]*viewBox="0 0 24 24"[^>]*>\s*<path d="[^"]+"/>\s*</svg>', ersetze_svg, s)
+            s = emojis_ersetzen(s)
+            # 3) Logo in der Fußzeile
+            s = s.replace(f'<img src="{r}img/logo.png" alt="Bernstein Touristik" width="400" height="231" loading="lazy">',
+                          f'<img src="{r}img/logo/Logo_farbe-480.webp" alt="Bernstein Touristik" width="480" height="270" loading="lazy">')
+            # 4) Button-Beschriftungen mit Verb
+            for x, y in BUTTON_TEXTE:
+                s = s.replace(x, y)
+            # 5) Head: Schriften, Favicon, Farbe, Schriftgröße, Linkvorschau
+            s = re.sub(r'\s*<link rel="preload" href="[^"]*fonts/(inter|fraunces)\.woff2"[^>]*>', '', s)
+            s = re.sub(r'<link rel="icon" href="[^"]*">', f'<link rel="icon" href="{r}img/favicon-32.png" sizes="32x32">\n  <link rel="apple-touch-icon" href="{r}img/favicon-180.png">', s, count=1)
+            s = s.replace('<meta name="theme-color" content="#13283b">', '<meta name="theme-color" content="#fefcf8">')
+            if 'bt-schrift' not in s:
+                s = s.replace('<link rel="stylesheet"', HEAD_ZUSATZ + '\n  <link rel="preload" href="' + r + 'fonts/lato-latin-400.woff2" as="font" type="font/woff2" crossorigin>\n  <link rel="preload" href="' + r + 'fonts/marcellus-latin-400.woff2" as="font" type="font/woff2" crossorigin>\n  <link rel="stylesheet"', 1)
+            if 'property="og:image"' not in s:
+                titel = re.search(r'<title>(.*?)</title>', s, re.S)
+                besch = re.search(r'<meta name="description" content="([^"]*)"', s)
+                seite_pfad = os.path.relpath(pfad, WURZEL).replace(os.sep, '/').replace('index.html', '')
+                og = (f'\n  <meta property="og:type" content="website">'
+                      f'\n  <meta property="og:site_name" content="Bernstein Touristik">'
+                      f'\n  <meta property="og:title" content="{titel.group(1) if titel else "Bernstein Touristik"}">'
+                      + (f'\n  <meta property="og:description" content="{besch.group(1)}">' if besch else '') +
+                      f'\n  <meta property="og:url" content="{SEITEN_URL}{seite_pfad}">'
+                      f'\n  <meta property="og:image" content="{SEITEN_URL}{OG_BILD}">'
+                      f'\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">'
+                      f'\n  <meta name="twitter:card" content="summary_large_image">')
+                s = s.replace('</title>', '</title>' + og, 1)
+            # 6) Preistabellen: Beschriftung je Zelle für die Kartenansicht am Handy
+            def tabelle(mm):
+                t = mm.group(0)
+                kopf = re.search(r'<thead>(.*?)</thead>', t, re.S)
+                if not kopf:
+                    return t
+                labels = [re.sub(r'<[^>]+>', '', (re.search(r'class="lang">(.*?)</span>', th) or re.search(r'(.*)', th)).group(1)).strip()
+                          for th in re.findall(r'<th[^>]*>(.*?)</th>', kopf.group(1), re.S)][1:]
+
+                def zeile(zm):
+                    i = iter(labels)
+                    return re.sub(r'<td(?![^>]*data-label)>', lambda _: f'<td data-label="{esc(next(i, ""))}">', zm.group(0))
+                return re.sub(r'<tr[^>]*>.*?</tr>', zeile, t, flags=re.S)
+            s = re.sub(r'<table class="prices">.*?</table>', tabelle, s, flags=re.S)
+            if s != alt:
+                open(pfad, 'w', encoding='utf-8').write(s)
+                n += 1
+    return n
+
+
 GROESSEN = {}
 
 
@@ -623,6 +768,7 @@ def main():
     n = orte_seiten(hotels)
     startseite_hotelliste(hotels)
     kontakt_seite()
+    hol_bring_seite()
     vip_seite()
     katalog_seite()
     karte_seite()
@@ -631,6 +777,7 @@ def main():
         rechtsseiten(sys.argv[1])
     print(n, 'Orte + Übersicht, Sonderangebote, Kontakt, VIP, Katalog, Karte, Suche' + (', Rechtstexte' if len(sys.argv) > 1 else ''))
     print(links_umstellen(), 'Dateien mit umgestellten Links')
+    print(ci_nachbearbeiten(), 'Dateien an CI v1.3 angepasst')
 
 
 if __name__ == '__main__':

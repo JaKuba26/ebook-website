@@ -4,50 +4,66 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hotel Afrodyta Spa – Swinemünde | Bernstein Touristik</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bernstein Touristik">
+  <meta property="og:title" content="Hotel Afrodyta Spa – Swinemünde | Bernstein Touristik">
+  <meta property="og:description" content="Das moderne Hotel Afrodyta Spa besteht aus drei miteinander verbundenen Gebäuden und liegt zentral im Kurviertel, nur wenige Schritte von der …">
+  <meta property="og:url" content="https://www.bernstein-touristik.de/hotels/afrodyta-spa/">
+  <meta property="og:image" content="https://www.bernstein-touristik.de/img/linkvorschau-1200x630.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="Das moderne Hotel Afrodyta Spa besteht aus drei miteinander verbundenen Gebäuden und liegt zentral im Kurviertel, nur wenige Schritte von der …">
   
-  <meta name="theme-color" content="#13283b">
-  <link rel="icon" href="../../img/favicon.png">
-  <link rel="preload" href="../../fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../../fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#fefcf8">
+  <link rel="icon" href="../../img/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../../img/favicon-180.png">
+  <script>try{var s=localStorage.getItem('bt-schrift');if(s)document.documentElement.setAttribute('data-schrift',s)}catch(e){}</script>
+  <link rel="preload" href="../../fonts/lato-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/marcellus-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/style.css">
 </head>
 <body>
 
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
+<!-- Infoleiste: Telefon und Schriftgröße -->
 <div class="topbar">
   <div class="wrap topbar__inner">
-    <span>Information, Beratung &amp; Buchung</span>
+    <span>Information, Beratung &amp; Buchung: <span class="topbar__hours">Mo.–Fr. 9–18 Uhr · Sa. 10–15 Uhr</span></span>
     <span class="topbar__right">
-      <a href="tel:+493048490070">
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
-        030 48 49 00 70
-      </a>
-      <span class="topbar__hours">Mo.–Fr. 9–18 Uhr · Sa. 10–15 Uhr</span>
+      <a href="tel:+493048490070"><svg class="ci-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg> 030 48 49 00 70</a>
+      <span class="schrift-umschalter" role="group" aria-label="Schriftgröße">
+        <span class="schrift-umschalter__label">Schriftgröße</span>
+        <button type="button" data-stufe="1" aria-pressed="true" aria-label="Normale Schrift">A</button>
+        <button type="button" data-stufe="2" aria-pressed="false" aria-label="Große Schrift">A+</button>
+        <button type="button" data-stufe="3" aria-pressed="false" aria-label="Sehr große Schrift">A++</button>
+      </span>
     </span>
   </div>
 </div>
 
+<!-- Kopfzeile -->
 <header class="header" id="kopf">
   <div class="wrap header__inner">
     <a class="logo" href="../../" aria-label="Bernstein Touristik – Startseite">
-      <img src="../../img/logo.png" alt="Bernstein Touristik" width="400" height="231">
+      <img src="../../img/logo/Logo_farbe-480.webp" alt="Bernstein Touristik" width="480" height="270">
     </a>
+
     <button class="nav-toggle" aria-expanded="false" aria-controls="hauptnav">
-      <span></span><span></span><span></span>
-      <span class="sr">Menü</span>
+      <span class="nav-toggle__striche" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="nav-toggle__text">Menü</span>
     </button>
+
     <nav class="nav" id="hauptnav" aria-label="Hauptmenü">
       <ul>
         <li><a href="../../">Startseite</a></li>
         <li><a href="../../orte/">Orte</a></li>
-        <li><a href="../" aria-current="page">Hotels</a></li>
+        <li><a href="../../hotels/">Hotels</a></li>
         <li><a href="../../karte/">Hotelkarte</a></li>
         <li><a href="../../bernstein-katalog/">Katalog</a></li>
         <li><a href="../../kontakt/">Kontakt</a></li>
       </ul>
-      <a class="btn btn--amber nav__cta" href="#anfrage">Unverbindlich anfragen</a>
     </nav>
   </div>
 </header>
@@ -68,7 +84,7 @@
     <div class="hotel-head">
       <div>
         <p class="hotel-head__place">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
+          <svg class="ci-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           Ostseebad Swinemünde
         </p>
         <h1>Hotel Afrodyta Spa <span class="stars" aria-label="3 Sterne">★★★</span></h1>
@@ -89,7 +105,7 @@
       <a class="gallery__item" href="../../img/hotels/afrodyta-spa/03.webp" data-index="2"><img src="../../img/hotels/afrodyta-spa/03-klein.webp" alt="Hotel Afrodyta Spa – Foto 3" loading="lazy" width="560" height="560"></a>
       <a class="gallery__item" href="../../img/hotels/afrodyta-spa/04.webp" data-index="3"><img src="../../img/hotels/afrodyta-spa/04-klein.webp" alt="Hotel Afrodyta Spa – Foto 4" loading="lazy" width="560" height="747"></a>
       <a class="gallery__item gallery__item--more" href="../../img/hotels/afrodyta-spa/05.webp" data-index="4"><img src="../../img/hotels/afrodyta-spa/05-klein.webp" alt="Hotel Afrodyta Spa – Foto 5" loading="lazy" width="560" height="560">
-        <span class="gallery__count"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>Alle 12 Fotos</span></a>
+        <span class="gallery__count"><svg class="ci-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Alle 12 Fotos</span></a>
     </div>
   </div>
 
@@ -142,7 +158,7 @@
           <table class="prices">
             <thead><tr><th scope="col"><span class="lang">Anreise im</span><span class="kurz">Monat</span></th><th scope="col"><span class="lang">6 Nächte</span><span class="kurz">6 N.</span></th><th scope="col"><span class="lang">7 Nächte</span><span class="kurz">7 N.</span></th><th scope="col"><span class="lang">13 Nächte</span><span class="kurz">13 N.</span></th><th scope="col"><span class="lang">14 Nächte</span><span class="kurz">14 N.</span></th></tr></thead>
             <tbody>
-              <tr><th scope="row"><span class="lang">Oktober</span><span class="kurz">Okt.</span></th><td>469 €</td><td>499 €</td><td>968 €</td><td>998 €</td></tr><tr><th scope="row"><span class="lang">November</span><span class="kurz">Nov.</span></th><td>399 €</td><td>419 €</td><td>818 €</td><td>838 €</td></tr><tr class="is-best"><th scope="row"><span class="lang">Januar 2027</span><span class="kurz">Jan.</span> <span class="pill">Günstig</span></th><td>299 €</td><td>329 €</td><td>628 €</td><td>658 €</td></tr><tr><th scope="row"><span class="lang">Februar</span><span class="kurz">Feb.</span></th><td>369 €</td><td>399 €</td><td>768 €</td><td>798 €</td></tr><tr><th scope="row"><span class="lang">März</span><span class="kurz">März</span></th><td>399 €</td><td>429 €</td><td>828 €</td><td>858 €</td></tr><tr><th scope="row"><span class="lang">April</span><span class="kurz">Apr.</span></th><td>449 €</td><td>479 €</td><td>928 €</td><td>958 €</td></tr><tr><th scope="row"><span class="lang">Mai</span><span class="kurz">Mai</span></th><td>469 €</td><td>499 €</td><td>968 €</td><td>998 €</td></tr><tr><th scope="row"><span class="lang">Juni</span><span class="kurz">Juni</span></th><td>599 €</td><td>679 €</td><td>1.278 €</td><td>1.358 €</td></tr><tr><th scope="row"><span class="lang">Juli</span><span class="kurz">Juli</span></th><td>649 €</td><td>699 €</td><td>1.348 €</td><td>1.398 €</td></tr><tr><th scope="row"><span class="lang">August</span><span class="kurz">Aug.</span></th><td>649 €</td><td>699 €</td><td>1.348 €</td><td>1.398 €</td></tr><tr><th scope="row"><span class="lang">September</span><span class="kurz">Sep.</span></th><td>649 €</td><td>699 €</td><td>1.348 €</td><td>1.398 €</td></tr><tr><th scope="row"><span class="lang">Oktober</span><span class="kurz">Okt.</span></th><td>469 €</td><td>499 €</td><td>968 €</td><td>998 €</td></tr>
+              <tr><th scope="row"><span class="lang">Oktober</span><span class="kurz">Okt.</span></th><td data-label="6 Nächte">469 €</td><td data-label="7 Nächte">499 €</td><td data-label="13 Nächte">968 €</td><td data-label="14 Nächte">998 €</td></tr><tr><th scope="row"><span class="lang">November</span><span class="kurz">Nov.</span></th><td data-label="6 Nächte">399 €</td><td data-label="7 Nächte">419 €</td><td data-label="13 Nächte">818 €</td><td data-label="14 Nächte">838 €</td></tr><tr class="is-best"><th scope="row"><span class="lang">Januar 2027</span><span class="kurz">Jan.</span> <span class="pill">Günstig</span></th><td data-label="6 Nächte">299 €</td><td data-label="7 Nächte">329 €</td><td data-label="13 Nächte">628 €</td><td data-label="14 Nächte">658 €</td></tr><tr><th scope="row"><span class="lang">Februar</span><span class="kurz">Feb.</span></th><td data-label="6 Nächte">369 €</td><td data-label="7 Nächte">399 €</td><td data-label="13 Nächte">768 €</td><td data-label="14 Nächte">798 €</td></tr><tr><th scope="row"><span class="lang">März</span><span class="kurz">März</span></th><td data-label="6 Nächte">399 €</td><td data-label="7 Nächte">429 €</td><td data-label="13 Nächte">828 €</td><td data-label="14 Nächte">858 €</td></tr><tr><th scope="row"><span class="lang">April</span><span class="kurz">Apr.</span></th><td data-label="6 Nächte">449 €</td><td data-label="7 Nächte">479 €</td><td data-label="13 Nächte">928 €</td><td data-label="14 Nächte">958 €</td></tr><tr><th scope="row"><span class="lang">Mai</span><span class="kurz">Mai</span></th><td data-label="6 Nächte">469 €</td><td data-label="7 Nächte">499 €</td><td data-label="13 Nächte">968 €</td><td data-label="14 Nächte">998 €</td></tr><tr><th scope="row"><span class="lang">Juni</span><span class="kurz">Juni</span></th><td data-label="6 Nächte">599 €</td><td data-label="7 Nächte">679 €</td><td data-label="13 Nächte">1.278 €</td><td data-label="14 Nächte">1.358 €</td></tr><tr><th scope="row"><span class="lang">Juli</span><span class="kurz">Juli</span></th><td data-label="6 Nächte">649 €</td><td data-label="7 Nächte">699 €</td><td data-label="13 Nächte">1.348 €</td><td data-label="14 Nächte">1.398 €</td></tr><tr><th scope="row"><span class="lang">August</span><span class="kurz">Aug.</span></th><td data-label="6 Nächte">649 €</td><td data-label="7 Nächte">699 €</td><td data-label="13 Nächte">1.348 €</td><td data-label="14 Nächte">1.398 €</td></tr><tr><th scope="row"><span class="lang">September</span><span class="kurz">Sep.</span></th><td data-label="6 Nächte">649 €</td><td data-label="7 Nächte">699 €</td><td data-label="13 Nächte">1.348 €</td><td data-label="14 Nächte">1.398 €</td></tr><tr><th scope="row"><span class="lang">Oktober</span><span class="kurz">Okt.</span></th><td data-label="6 Nächte">469 €</td><td data-label="7 Nächte">499 €</td><td data-label="13 Nächte">968 €</td><td data-label="14 Nächte">998 €</td></tr>
             </tbody>
           </table>
         </div>
@@ -156,11 +172,11 @@
         <h2>Anreise</h2>
         <div class="travel">
           <div class="travel__card">
-            <h3>🚗 Mit dem eigenen Auto</h3>
+            <h3 class="mit-icon"><svg class="ci-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg> Mit dem eigenen Auto</h3>
             <p>Über die neue Ostsee-Autobahn S6 ab der deutsch-polnischen Grenze – deutlich kürzere Fahrzeiten. Strecke: Berlin – Stettin (Szczecin) – polnische Ostseeküste. Parkmöglichkeiten siehe Buchungsoptionen.</p>
           </div>
           <div class="travel__card">
-            <h3>✈️ Mit dem Flugzeug</h3>
+            <h3 class="mit-icon"><svg class="ci-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg> Mit dem Flugzeug</h3>
             <p>Flughafentransfer bei Flugreisen ab/an Berlin (BER) – oder Fluganreise nach Danzig (Gdańsk) mit Hoteltransfer. Sprechen Sie uns an.</p>
           </div>
         </div>
@@ -253,7 +269,7 @@
           <label class="consent"><input type="checkbox" name="datenschutz" required> <span>Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung der Anfrage und für Rückfragen gespeichert werden. Die Daten werden nicht ohne Einwilligung an Dritte weitergegeben. Es gilt die <a href="../../datenschutzerklaerung/">Datenschutzerklärung</a>.*</span></label>
           <label class="consent"><input type="checkbox" name="agb" required> <span>Ich habe die <a href="../../agb/">AGB</a> gelesen und bin einverstanden.*</span></label>
 
-          <button class="btn btn--amber btn--lg" type="submit">Anfrage absenden</button>
+          <button class="btn btn--amber btn--lg" type="submit">Reise anfragen</button>
           <p class="note">* Pflichtfelder. Die Anfrage ist unverbindlich und kostenlos.</p>
         </form>
       </section>
@@ -265,7 +281,7 @@
         <p class="booking__from">1 Woche schon ab</p>
         <p class="booking__price">299 €<span> p. P.</span></p>
         <p class="booking__sub">pro Person · Doppelzimmer</p>
-        <a class="btn btn--amber btn--block" href="#anfrage">Unverbindlich anfragen</a>
+        <a class="btn btn--amber btn--block" href="#anfrage">Reise anfragen</a>
         <a class="btn btn--outline btn--block" href="tel:+493048490070">030 48 49 00 70</a>
         <ul class="booking__perks">
           <li>Antwort innerhalb von 24 Stunden</li>
@@ -296,7 +312,7 @@
             <h3><a href="../../hotels/hamilton-spa-wellness/">Hotel Hamilton Spa &amp; Wellness</a> <span class="stars" aria-label="5 Sterne">★★★★★</span></h3>
             <div class="offer__foot">
               <p class="price"><span>1 Woche schon ab</span><strong>399 €</strong><span>pro Person</span></p>
-              <a class="btn btn--navy" href="../../hotels/hamilton-spa-wellness/">Ansehen</a>
+              <a class="btn btn--navy" href="../../hotels/hamilton-spa-wellness/">Hotel ansehen</a>
             </div>
           </div>
         </article><article class="offer" data-ort="ostseebad-swinemuende">
@@ -306,7 +322,7 @@
             <h3><a href="../../hotels/radisson-blu-resort-swinemuende/">Hotel Radisson Blu Resort</a> <span class="stars" aria-label="5 Sterne">★★★★★</span></h3>
             <div class="offer__foot">
               <p class="price"><span>1 Woche schon ab</span><strong>449 €</strong><span>pro Person</span></p>
-              <a class="btn btn--navy" href="../../hotels/radisson-blu-resort-swinemuende/">Ansehen</a>
+              <a class="btn btn--navy" href="../../hotels/radisson-blu-resort-swinemuende/">Hotel ansehen</a>
             </div>
           </div>
         </article><article class="offer" data-ort="ostseebad-swinemuende">
@@ -316,7 +332,7 @@
             <h3><a href="../../hotels/hotel-henryk/">Hotel Henryk</a> <span class="stars" aria-label="3 Sterne">★★★</span></h3>
             <div class="offer__foot">
               <p class="price"><span>1 Woche schon ab</span><strong>479 €</strong><span>pro Person</span></p>
-              <a class="btn btn--navy" href="../../hotels/hotel-henryk/">Ansehen</a>
+              <a class="btn btn--navy" href="../../hotels/hotel-henryk/">Hotel ansehen</a>
             </div>
           </div>
         </article>
@@ -329,7 +345,7 @@
 <footer class="footer">
   <div class="wrap footer__grid">
     <div class="footer__brand">
-      <img src="../../img/logo.png" alt="Bernstein Touristik" width="400" height="231" loading="lazy">
+      <img src="../../img/logo/Logo_farbe-480.webp" alt="Bernstein Touristik" width="480" height="270" loading="lazy">
       <p>Urlaub, Kur &amp; Wellness an der polnischen Ostsee – persönlich beraten aus Berlin-Pankow.</p>
     </div>
     <nav aria-label="Fußzeile">
@@ -366,19 +382,8 @@
 <!-- Mobile Buchungsleiste -->
 <div class="sticky-book">
   <div><span>ab</span> <strong>299 €</strong> <span>p. P./Woche</span></div>
-  <a class="btn btn--amber" href="#anfrage">Anfragen</a>
+  <a class="btn btn--amber" href="#anfrage">Reise anfragen</a>
 </div>
-
-<!-- Bildergalerie (Lightbox) -->
-<dialog class="lightbox" id="lightbox" aria-label="Bildergalerie">
-  <button class="lightbox__close" aria-label="Schließen">×</button>
-  <button class="lightbox__nav lightbox__nav--prev" aria-label="Vorheriges Bild">‹</button>
-  <figure>
-    <img alt="">
-    <figcaption></figcaption>
-  </figure>
-  <button class="lightbox__nav lightbox__nav--next" aria-label="Nächstes Bild">›</button>
-</dialog>
 
 <script>
   window.GALERIE = { pfad: '../../img/hotels/afrodyta-spa/', endung: '.webp', bilder: [["01", "Hotel Afrodyta Spa – Foto 1"], ["02", "Hotel Afrodyta Spa – Foto 2"], ["03", "Hotel Afrodyta Spa – Foto 3"], ["04", "Hotel Afrodyta Spa – Foto 4"], ["05", "Hotel Afrodyta Spa – Foto 5"], ["06", "Hotel Afrodyta Spa – Foto 6"], ["07", "Hotel Afrodyta Spa – Foto 7"], ["08", "Hotel Afrodyta Spa – Foto 8"], ["09", "Hotel Afrodyta Spa – Foto 9"], ["10", "Hotel Afrodyta Spa – Foto 10"], ["11", "Hotel Afrodyta Spa – Foto 11"], ["12", "Hotel Afrodyta Spa – Foto 12"]] };

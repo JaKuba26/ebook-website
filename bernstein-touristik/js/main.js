@@ -17,9 +17,23 @@
     });
   }
 
+  // Schriftgrößen-Umschalter (CI v1.3, Kapitel 4): drei Stufen, Wahl im Browser gespeichert – kein Cookie
+  var stufeSetzen = function (stufe) {
+    document.documentElement.setAttribute('data-schrift', stufe);
+    document.querySelectorAll('.schrift-umschalter button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.stufe === stufe));
+    });
+    try { localStorage.setItem('bt-schrift', stufe); } catch (e) { /* privat-Modus */ }
+  };
+  var gespeichert = document.documentElement.getAttribute('data-schrift') || '1';
+  document.querySelectorAll('.schrift-umschalter button').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.dataset.stufe === gespeichert));
+    b.addEventListener('click', function () { stufeSetzen(b.dataset.stufe); });
+  });
+
   // Schatten unter der Kopfzeile beim Scrollen
   var header = document.getElementById('kopf');
-  var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 10); };
+  var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 10); document.body.classList.toggle('fab-an', window.scrollY > 500); };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
