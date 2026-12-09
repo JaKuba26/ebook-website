@@ -24,6 +24,7 @@
       b.setAttribute('aria-pressed', String(b.dataset.stufe === stufe));
     });
     try { localStorage.setItem('bt-schrift', stufe); } catch (e) { /* privat-Modus */ }
+    document.dispatchEvent(new Event('bt-schrift'));
   };
   var gespeichert = document.documentElement.getAttribute('data-schrift') || '1';
   document.querySelectorAll('.schrift-umschalter button').forEach(function (b) {
@@ -80,7 +81,7 @@
           (h.so ? '<span class="badge">Sonderangebot</span>' : '') + '</a><div class="offer__body"><p class="offer__place">' + escH(h.on) + '</p>' +
           '<h3><a href="' + url + '">' + escH(h.n) + '</a> ' + (h.st ? '<span class="stars">' + '★'.repeat(h.st) + '</span>' : '') + '</h3>' +
           '<div class="offer__foot"><p class="price"><span>1 Woche schon ab</span><strong>' + escH(h.p) + ' €</strong><span>pro Person</span></p>' +
-          '<a class="btn btn--navy" href="' + url + '">Ansehen</a></div></div></article>';
+          '<a class="btn btn--navy" href="' + url + '">Hotel ansehen</a></div></div></article>';
       }).join('');
     });
   }
@@ -122,11 +123,11 @@
     knopf.className = 'klapp__btn';
     knopf.setAttribute('aria-expanded', 'false');
     knopf.setAttribute('aria-controls', box.id);
-    knopf.innerHTML = '<span>Mehr anzeigen</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>';
+    knopf.innerHTML = '<span>Weiterlesen</span><svg class="ci-icon" aria-hidden="true" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>';
     block.appendChild(knopf);
     var setze = function (auf, scrollen) {
       knopf.setAttribute('aria-expanded', String(auf));
-      knopf.querySelector('span').textContent = auf ? 'Weniger anzeigen' : 'Mehr anzeigen';
+      knopf.querySelector('span').textContent = auf ? 'Weniger anzeigen' : 'Weiterlesen';
       box.classList.toggle('is-zu', !auf);
       box.style.maxHeight = (auf ? box.scrollHeight : SICHTBAR) + 'px';
       if (auf) setTimeout(function () { if (knopf.getAttribute('aria-expanded') === 'true') box.style.maxHeight = 'none'; }, 450);
@@ -324,6 +325,78 @@
     var start = location.hash.slice(1);
     if (start && document.getElementById(start)) filtern(start, false);
   }
+
+
+  // Formulare: Fehlermeldungen im Klartext direkt am Feld (CI v1.3, Kap. 4)
+  var FEHLER_ICON = '<svg class="ci-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  function fehlerText(feld) {
+    var v = feld.validity;
+    if (feld.type === 'checkbox') return 'Bitte bestätigen Sie dieses Feld, um fortzufahren.';
+    if (v.valueMissing) {
+      if (feld.tagName === 'SELECT') return 'Bitte wählen Sie hier etwas aus.';
+      if (feld.type === 'date') return 'Bitte geben Sie hier ein Datum ein.';
+      return 'Bitte füllen Sie dieses Feld aus.';
+    }
+    if (v.typeMismatch && feld.type === 'email') return 'Bitte prüfen Sie die E-Mail-Adresse, zum Beispiel: name@beispiel.de';
+    if (v.patternMismatch || v.typeMismatch) return 'Bitte prüfen Sie Ihre Eingabe in diesem Feld.';
+    if (v.rangeUnderflow || v.rangeOverflow) return 'Bitte prüfen Sie den eingegebenen Wert.';
+    return feld.validationMessage || 'Bitte prüfen Sie Ihre Eingabe.';
+  }
+  function fehlerOrt(feld) {
+    // Checkbox in einem Label: Meldung hinter das Label setzen
+    var label = feld.closest('label');
+    return (feld.type === 'checkbox' && label) ? label : feld;
+  }
+  function fehlerZeigen(feld) {
+    var id = (feld.id || feld.name || 'feld') + '-fehler';
+    var p = document.getElementById(id);
+    if (!p) {
+      p = document.createElement('p');
+      p.className = 'feld-fehler';
+      p.id = id;
+      fehlerOrt(feld).insertAdjacentElement('afterend', p);
+    }
+    p.innerHTML = FEHLER_ICON + '<span>' + fehlerText(feld) + '</span>';
+    feld.setAttribute('aria-invalid', 'true');
+    var db = (feld.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+    if (db.indexOf(id) < 0) { db.push(id); feld.setAttribute('aria-describedby', db.join(' ')); }
+  }
+  function fehlerWeg(feld) {
+    var id = (feld.id || feld.name || 'feld') + '-fehler';
+    var p = document.getElementById(id);
+    if (p) p.remove();
+    feld.removeAttribute('aria-invalid');
+    var db = (feld.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== id; });
+    if (db.length) feld.setAttribute('aria-describedby', db.join(' ')); else feld.removeAttribute('aria-describedby');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('form'), function (form) {
+    var erstesFeld = null;
+    form.addEventListener('invalid', function (e) {
+      e.preventDefault(); // keine Browser-Sprechblase, stattdessen Klartext am Feld
+      fehlerZeigen(e.target);
+      if (!erstesFeld) {
+        erstesFeld = e.target;
+        setTimeout(function () { erstesFeld.focus(); erstesFeld = null; }, 0);
+      }
+    }, true);
+    form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) fehlerWeg(e.target); });
+    form.addEventListener('change', function (e) { if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) fehlerWeg(e.target); });
+  });
+
+
+  // Höhe der festen Kopfzeile messen -> Unter-Navigation und Filter sitzen direkt darunter
+  function kopfMessen() {
+    var h = document.querySelector('.header');
+    if (!h) return;
+    var t = document.querySelector('.topbar');
+    var mitLeiste = t && getComputedStyle(t).position === 'sticky';
+    var hoehe = h.offsetHeight + (mitLeiste ? t.offsetHeight : 0);
+    document.documentElement.style.setProperty('--kopf-h', hoehe + 'px');
+    document.documentElement.style.setProperty('--leiste-h', (mitLeiste ? t.offsetHeight : 0) + 'px');
+  }
+  kopfMessen();
+  window.addEventListener('resize', kopfMessen);
+  document.addEventListener('bt-schrift', kopfMessen);
 
   // Jahr im Footer
   var jahr = document.getElementById('jahr');

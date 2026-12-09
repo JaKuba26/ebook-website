@@ -1165,3 +1165,39 @@ h1, h2, h3 { hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 14 6 6
 .contact__card dd a { display: inline-flex; min-height: 48px; align-items: center; }
 /* Hotelnamen als Link: 48 px hohe Klickfläche, ohne das Layout zu verschieben */
 h3 > a { display: inline-block; padding-block: 9px; margin-block: -9px; }
+
+/* Guideline Kap. 6: Trennlinien 1 px #e4e8ea, keine gestrichelten Linien */
+.offer__foot { border-top: 1px solid var(--bt-linie); }
+.tags li, .chip, .chips a, .plz-check__zuschlag { border-color: var(--bt-linie); }
+.legal-draft { border: 0; border-left: 4px solid var(--bt-gold); background: var(--bt-sandgold); }
+/* Formularfelder: Rand deutlich sichtbar (mind. 3:1), Radius 8 px */
+input:not([type=checkbox]):not([type=radio]), select, textarea { border: 1.5px solid var(--bt-seetiefe) !important; border-radius: var(--bt-radius-sm) !important; }
+/* Fehlermeldungen im Klartext neben dem Feld */
+.feld-fehler { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; color: var(--bt-weinrot); font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.feld-fehler .ci-icon { width: 20px; height: 20px; flex: none; stroke: var(--bt-weinrot); margin-top: 1px; }
+[aria-invalid="true"] { border-color: var(--bt-weinrot) !important; border-width: 2px !important; }
+/* Keine dunkelblauen Vollflächen (Kap. 11) – VIP-Vorteile hell mit Akzentlinie */
+.vip-list li { background: var(--bt-sandgold); color: var(--bt-seetiefe); border-left: 4px solid var(--bt-gold); border-radius: var(--bt-radius-md); }
+.vip-list strong { color: var(--bt-tiefsee); font-weight: 400; }
+.vip-list span { color: var(--bt-seetiefe); }
+.klapp__btn .ci-icon { width: 20px; height: 20px; }
+/* Kap. 14: Kopfzeile mit Telefon und Textgröße bleibt beim Scrollen stehen */
+:root { --kopf-h: 117px; --leiste-h: 0px; }
+@media (min-width: 721px) {
+  .topbar { position: sticky; top: 0; z-index: 51; }
+  .header { top: var(--leiste-h, 57px); }
+}
+html { scroll-padding-top: calc(var(--kopf-h) + 16px); }
+.subnav, .filterbar { top: var(--kopf-h) !important; }
+.ort-gruppe { scroll-margin-top: calc(var(--kopf-h) + 80px); }
+.booking { top: calc(var(--kopf-h) + 24px); }
+@media (max-height: 820px) { .booking { position: static; } }
+.booking .btn { letter-spacing: .02em; padding-inline: 16px; }
+/* Fließtext überall 19 - 20 px (Kap. 5); nur Hinweise/Captions 16 px */
+.page-hero p:not(.eyebrow) { font-size: 1.25rem; }
+.ort-intro .lead p, .travel__card p { font-size: 1.1875rem; }
+/* Semantische H2 mit kleinerer Optik gibt es nicht mehr - H2 immer 32 - 38 px */
+h2.h3 { font-size: clamp(2rem, 1.8rem + .6vw, 2.375rem); line-height: 1.2; }
+/* Marcellus nie fett */
+.ort-facts strong { font-weight: 400; }
+.pill { font-family: var(--bt-font-body); font-weight: 700; }

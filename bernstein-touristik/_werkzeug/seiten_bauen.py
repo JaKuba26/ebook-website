@@ -711,6 +711,9 @@ def ci_nachbearbeiten():
                 return mm.group(0)
             s = re.sub(r'<svg(?![^>]*ci-icon)[^>]*viewBox="0 0 24 24"[^>]*>\s*<path d="[^"]+"/>\s*</svg>', ersetze_svg, s)
             s = emojis_ersetzen(s)
+            # Beschriftungen mit Verb (Guideline Kap. 7: kein „Mehr“, immer ein Verb)
+            s = re.sub(r'(Alle\s+\d+\s+Fotos)(\s*</span>)', lambda mm: mm.group(1) + ' ansehen' + mm.group(2) if 'ansehen' not in mm.group(1) else mm.group(0), s)
+            s = re.sub(r'(<a class="btn[^"]*" href="tel:[^"]*">)030 48 49 00 70(</a>)', r'\g<1>030 48 49 00 70 anrufen\2', s)
             # 3) Logo in der Fußzeile
             s = s.replace(f'<img src="{r}img/logo.png" alt="Bernstein Touristik" width="400" height="231" loading="lazy">',
                           f'<img src="{r}img/logo/Logo_farbe-480.webp" alt="Bernstein Touristik" width="480" height="270" loading="lazy">')
