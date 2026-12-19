@@ -324,21 +324,55 @@ def vip_seite():
                                       1, inhalt))
 
 
+def katalog_daten():
+    """Neuestes Katalog-PDF im Ordner bernstein-katalog/ finden (Bernstein-Katalog-JJJJ.pdf).
+    Liegt ein neuer Katalog dort, stellt die Seite automatisch um: Jahr, Link, Größe, Seitenzahl, Titelbild."""
+    ordner = os.path.join(WURZEL, 'bernstein-katalog')
+    jahre = sorted(int(m.group(1)) for f in os.listdir(ordner)
+                   if (m := re.fullmatch(r'Bernstein-Katalog-(\d{4})\.pdf', f)))
+    jahr = jahre[-1]
+    pdf = f'Bernstein-Katalog-{jahr}.pdf'
+    pfad = os.path.join(ordner, pdf)
+    mb = round(os.path.getsize(pfad) / 1024 / 1024)
+    seiten = None
+    try:
+        from pypdf import PdfReader
+        seiten = len(PdfReader(pfad).pages)
+    except Exception:
+        pass
+    bild = f'img/katalog-{jahr}.webp'
+    bild_pfad = os.path.join(WURZEL, bild)
+    if not os.path.exists(bild_pfad):
+        # Titelbild aus der ersten PDF-Seite erzeugen
+        import subprocess, tempfile
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as t:
+            subprocess.run(['pdftoppm', '-f', '1', '-l', '1', '-r', '110', '-png', pfad, os.path.join(t, 'titel')], check=True)
+            png = [f for f in os.listdir(t) if f.endswith('.png')][0]
+            im = Image.open(os.path.join(t, png)).convert('RGB')
+            im = im.resize((600, round(im.height * 600 / im.width)))
+            im.save(bild_pfad, 'WEBP', quality=82)
+    from PIL import Image
+    breite, hoehe = Image.open(bild_pfad).size
+    return {'jahr': jahr, 'pdf': pdf, 'mb': mb, 'seiten': seiten, 'bild': bild, 'breite': breite, 'hoehe': hoehe}
+
+
 def katalog_seite():
     r = '../'
-    pdf = 'Bernstein-Katalog-2025.pdf'
+    k = katalog_daten()
+    pdf = k['pdf']
     inhalt = page_hero('Unser Katalog', 'Alle Hotels, Kurangebote und Preise übersichtlich zum Blättern – online ansehen oder als PDF herunterladen.',
                        [('Startseite', r), ('Katalog', '')], eyebrow='Zum Blättern') + f'''
   <section class="section section--tight">
     <div class="wrap katalog">
       <a class="katalog__cover" href="{pdf}" target="_blank" rel="noopener">
-        <img src="{r}img/katalog-2025.webp" alt="Blick in den Bernstein-Touristik-Katalog" width="600" height="843">
+        <img src="{r}{k['bild']}" alt="Bernstein-Touristik-Katalog {k['jahr']}" width="{k['breite']}" height="{k['hoehe']}">
       </a>
       <div>
-        <h2>Bernstein Katalog 2025</h2>
-        <p>Auf 102 Seiten finden Sie unsere Hotels an der polnischen Ostsee mit Beschreibungen, Leistungen und Preisen. Gerne schicken wir Ihnen den Katalog auch kostenlos per Post – rufen Sie uns einfach an.</p>
+        <h2>Bernstein Katalog {k['jahr']}</h2>
+        <p>{"Auf " + str(k["seiten"]) + " Seiten finden" if k["seiten"] else "Hier finden"} Sie unsere Hotels an der polnischen Ostsee mit Beschreibungen, Leistungen und Preisen. Gerne schicken wir Ihnen den Katalog auch kostenlos per Post – rufen Sie uns einfach an.</p>
         <div class="contact__actions">
-          <a class="btn btn--amber btn--lg" href="{pdf}" target="_blank" rel="noopener">Katalog öffnen (PDF, 23 MB)</a>
+          <a class="btn btn--amber btn--lg" href="{pdf}" target="_blank" rel="noopener">Katalog öffnen (PDF, {k['mb']} MB)</a>
           <a class="btn btn--outline btn--lg" href="#bestellen">Per Post bestellen</a>
         </div>
         <p class="note">Tipp: Aktuelle Preise finden Sie auch direkt auf den <a href="{r}hotels/">Hotelseiten</a>.</p>
